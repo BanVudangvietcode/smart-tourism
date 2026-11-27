@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { useLanguage, SUPPORTED_LANGUAGES, Language } from '@/contexts/LanguageContext';
+import { useLanguage, SUPPORTED_LANGUAGES, type Language } from '@/providers';
 
 export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();

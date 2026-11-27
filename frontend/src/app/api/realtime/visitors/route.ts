@@ -1,4 +1,4 @@
-import { realtimeHub } from '@/lib/realtime-hub';
+import { realtimeHub, type VisitorPayload } from '@/lib/realtime-hub';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,7 +7,7 @@ export async function GET(req: Request) {
 
   const stream = new ReadableStream({
     start(controller) {
-      const sendEvent = (_count: number, payload: any) => {
+      const sendEvent = (_count: number, payload: VisitorPayload) => {
         try {
           const chunk = `event: visitors\ndata: ${JSON.stringify(payload)}\n\n`;
           controller.enqueue(encoder.encode(chunk));
@@ -18,7 +18,6 @@ export async function GET(req: Request) {
 
       const unsubscribe = realtimeHub.subscribe(sendEvent);
 
-      // Keepalive comment every 15s to keep proxy/browser connection open
       const keepaliveInterval = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(`: keepalive\n\n`));
@@ -41,9 +40,8 @@ export async function GET(req: Request) {
     headers: {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
-      'Connection': 'keep-alive',
+      Connection: 'keep-alive',
       'Content-Encoding': 'none',
     },
   });
 }
-

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getBackendOrigin } from '@/config/env';
 import { realtimeHub } from '@/lib/realtime-hub';
 
 export async function POST(req: Request) {
@@ -10,7 +11,6 @@ export async function POST(req: Request) {
       const body = await req.json();
       deviceId = body.deviceId;
     } else {
-      // Beacon hoặc form data có thể gửi text thuần
       const text = await req.text();
       try {
         const parsed = JSON.parse(text);
@@ -24,9 +24,8 @@ export async function POST(req: Request) {
       realtimeHub.leave(deviceId);
     }
 
-    // Forward tới Spring Boot backend nếu đang chạy
     if (deviceId) {
-      const backendUrl = (process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080').replace(/\/api\/v1\/?$/, '');
+      const backendUrl = getBackendOrigin();
       fetch(`${backendUrl}/api/v1/analytics/realtime/leave?deviceId=${encodeURIComponent(deviceId)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

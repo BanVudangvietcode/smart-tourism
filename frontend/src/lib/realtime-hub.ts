@@ -1,5 +1,11 @@
-// Shared in-memory presence tracking for Next.js server
-type VisitorListener = (count: number, payload: any) => void;
+import { env } from '@/config/env';
+
+export interface VisitorPayload {
+  activeVisitors: number;
+  timestamp: number;
+}
+
+type VisitorListener = (count: number, payload: VisitorPayload) => void;
 
 class RealtimeHub {
   private visitors = new Map<string, number>();
@@ -7,7 +13,6 @@ class RealtimeHub {
   private cleanupTimer: NodeJS.Timeout | null = null;
 
   constructor() {
-    // Dọn dẹp session quá hạn nhanh chóng mỗi 2 giây
     if (typeof setInterval !== 'undefined') {
       this.cleanupTimer = setInterval(() => {
         this.cleanupExpired();
@@ -41,7 +46,6 @@ class RealtimeHub {
   private cleanupExpired() {
     const now = Date.now();
     let changed = false;
-    // Hết hạn chỉ sau 10 giây nếu thiết bị không gửi ping (ngắt kết nối đột ngột)
     for (const [id, lastSeen] of this.visitors.entries()) {
       if (now - lastSeen > 10000) {
         this.visitors.delete(id);
@@ -64,18 +68,17 @@ class RealtimeHub {
   }
 
   private broadcast(count: number) {
-    const payload = { activeVisitors: count, timestamp: Date.now() };
+    const payload: VisitorPayload = { activeVisitors: count, timestamp: Date.now() };
     for (const listener of this.listeners) {
       try {
         listener(count, payload);
       } catch {
-        // ignore
+        // ignore listener failure
       }
     }
   }
 }
 
-// Global singleton across hot reloads in Next.js development
 const globalForHub = globalThis as unknown as { realtimeHub?: RealtimeHub };
 export const realtimeHub = globalForHub.realtimeHub || new RealtimeHub();
-if (process.env.NODE_ENV !== 'production') globalForHub.realtimeHub = realtimeHub;
+if (!env.isProduction) globalForHub.realtimeHub = realtimeHub;
