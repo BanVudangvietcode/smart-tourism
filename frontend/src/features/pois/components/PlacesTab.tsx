@@ -108,6 +108,7 @@ export default function PlacesTab({ onOpenMap }: PlacesTabProps) {
             {filteredPlaces.map((poi) => (
               <div
                 key={poi.id}
+                // them consolog hello 
                 onClick={() => setSelectedPoiId(poi.id)}
                 className="group bg-white rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-blue-200 transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
               >

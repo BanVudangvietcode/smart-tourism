@@ -45,8 +45,9 @@ function MapEventsHandler({
   useMapEvents({
     dragstart: onDrag,
     click: (e) => {
+      console.log('hello');
       onMapClick(e.latlng.lat, e.latlng.lng);
-    },
+    }
   });
   return null;
 }
@@ -243,7 +244,6 @@ function mapLivePoisToMarkers(livePois: PoiSummaryWithOptionalDesc[]): MapPOI[] 
     };
   });
 }
-
 export default function Map({
   isActive = true,
   onNavChange,
@@ -281,6 +281,14 @@ export default function Map({
   const [overview, setOverview] = useState(false);
 
   const [mapPois, setMapPois] = useState<MapPOI[]>([]);
+  useEffect(() => {
+    if(mapPois.length > 2) {
+      const dx =(mapPois[0].lat - mapPois[1].lat) * (mapPois[0].lat - mapPois[1].lat);
+      const dy =(mapPois[0].lng - mapPois[1].lng) * (mapPois[0].lng - mapPois[1].lng);
+      const distance = Math.sqrt(dx + dy) * 111; // approximate conversion to meters
+      console.log('Distance between first two POIs:', distance, 'meters');
+    }
+  }, [mapPois]);
   const [modalPoiId, setModalPoiId] = useState<number | string | null>(null);
   const [showSimPanel, setShowSimPanel] = useState(false);
 
@@ -949,6 +957,7 @@ export default function Map({
               zIndexOffset={idx === currentTourStopIdx ? 1200 : 600}
               eventHandlers={{
                 click: () => {
+                  console.log('hello 123');
                   setCurrentTourStopIdx(idx);
                 },
               }}
@@ -1003,7 +1012,15 @@ export default function Map({
           ))}
 
         {mapPois.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={createPoiIcon(p.color, p.emoji)}>
+          <Marker key={p.id} 
+                  position={[p.lat, p.lng]} 
+                  icon={createPoiIcon(p.color, p.emoji)}
+                  eventHandlers={{
+                    click: () => {
+                      console.log('hello');
+                    },
+                  }}
+            >
             <Popup className="rounded-2xl overflow-hidden shadow-2xl p-0">
               <div className="p-3.5 max-w-[240px]">
                 {p.thumbnailUrl && (

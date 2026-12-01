@@ -55,7 +55,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/api/v1/ai/**",
                         "/api/v1/audio/**",
                         "/api/v1/weather/**",
-                        "/api/v1/analytics/realtime/**"
+                        "/api/v1/analytics/realtime/**",
+                        "/api/v1/analytics/listen"
                 );
     }
 

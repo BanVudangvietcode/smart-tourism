@@ -129,4 +129,13 @@ public class TourController {
         TourReviewResponse created = tourService.createTourReview(tourId, userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
+    @GetMapping("/distance")
+    public ResponseEntity<Double> getDistance(
+            @RequestParam double lat1,
+            @RequestParam double lon1,
+            @RequestParam double lat2,
+            @RequestParam double lon2) {
+        double distance = TourService.calculateDistanceMeters(lat1, lon1, lat2, lon2);
+        return ResponseEntity.ok(distance);
+    }
 }
